@@ -2,7 +2,27 @@
 
 Servidor web **Nginx** com acesso **HTTPS** usando um certificado **autoassinado** gerado com **OpenSSL**. O OpenSSL roda em um container temporário (Alpine) e o Nginx sobe via **Docker Compose**.
 
-> Ambiente usado: Linux + Docker Engine/Compose v2. Os comandos foram adaptados do PowerShell para bash. O equivalente para Windows aparece em cada etapa.
+> **Nota sobre o ambiente:** o roteiro da atividade pede **Windows 10/11 + PowerShell + Docker Desktop**, mas ela foi feita em **Linux**:
+> - Ubuntu 26.04.1 LTS
+> - Docker Engine 29.1.3
+> - Docker Compose 2.40.3
+>
+> Os arquivos do projeto (`Dockerfile`, `docker-compose.yml`, `nginx/default.conf` e `html/index.html`) são os mesmos nos dois sistemas e não mudaram. Só os comandos de terminal precisaram de ajuste. Ao longo do README, cada etapa traz também o comando equivalente para Windows.
+
+### Ajustes necessários por usar Linux
+
+| Item | Windows (roteiro) | Linux (usado) | Motivo |
+|---|---|---|---|
+| Terminal | PowerShell | bash | O PowerShell não é o shell padrão no Linux |
+| Docker | Docker Desktop (backend WSL 2) | Docker Engine nativo | No Linux os containers rodam direto no kernel, sem VM nem WSL |
+| Caminho no bind mount | `$((Get-Location).Path)\certs` | `$(pwd)/certs` | Sintaxe diferente do shell e separador de caminho `/` em vez de `\` |
+| Criar a pasta `certs` | `New-Item -ItemType Directory -Force -Path .\certs` | `mkdir -p certs` | Comando nativo do bash |
+| Listar os certificados | `Get-ChildItem .\certs` | `ls -l certs` | Comando nativo do bash |
+| curl | `curl.exe -k ...` | `curl -k ...` | No PowerShell, `curl` é um alias de `Invoke-WebRequest`. No Linux, `curl` já é o curl de verdade |
+| `openssl s_client` até o host | `host.docker.internal` funciona direto | Foi preciso acrescentar `--add-host=host.docker.internal:host-gateway` | O Docker Desktop cria esse nome automaticamente, mas o Docker Engine no Linux não |
+| Capturas de tela | Ferramenta de captura do Windows | Google Chrome headless renderizando as saídas reais dos comandos | A sessão usa Wayland e não tinha ferramenta de captura de tela instalada |
+
+O resultado final é o mesmo do roteiro: HTTP redirecionando para HTTPS, a página servida em https://localhost:4433 e o certificado autoassinado com SAN `localhost`/`127.0.0.1`.
 
 ## Estrutura
 
