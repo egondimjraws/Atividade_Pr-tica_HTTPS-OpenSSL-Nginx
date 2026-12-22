@@ -1,0 +1,10 @@
+services:
+  nginx:
+    build: .
+    container_name: https-server
+    ports:
+      - "8080:80"
+      - "4433:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    restart: unless-stopped
